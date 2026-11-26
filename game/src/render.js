@@ -87,6 +87,27 @@ export function createRenderer(canvas, world) {
     return out;
   }
 
+  /**
+   * Project a ground point, clamping the depth to the near plane instead
+   * of dropping it: a terrain cell whose near corner sits behind the
+   * camera must still paint the ground under the nose, or the lower frame
+   * shows sky where the earth should be. The clamped corner lands far
+   * off-screen and the cell smears across the bottom, which is what the
+   * ground under a low camera looks like.
+   */
+  function projectNear(x, y, z, out) {
+    const dx = x - cam.x;
+    const dy = y - cam.y;
+    const dz = z - cam.z;
+    const cz = Math.max(3, dot(dx, dy, dz, cam.fx, cam.fy, cam.fz));
+    const cx = dot(dx, dy, dz, cam.rx, cam.ry, cam.rz);
+    const cy = dot(dx, dy, dz, cam.ux, cam.uy, cam.uz);
+    out.x = W / 2 + (FOCAL * cx) / cz;
+    out.y = H / 2 - (FOCAL * cy) / cz;
+    out.d = cz;
+    return out;
+  }
+
   const p1 = { x: 0, y: 0, d: 0 };
   const p2 = { x: 0, y: 0, d: 0 };
   const p3 = { x: 0, y: 0, d: 0 };
@@ -192,10 +213,10 @@ export function createRenderer(canvas, world) {
       const h10 = terrainHeight(x1, z0, noise);
       const h11 = terrainHeight(x1, z1, noise);
       const h01 = terrainHeight(x0, z1, noise);
-      const a = project(x0, h00, z0, corners[0]);
-      const b = project(x1, h10, z0, corners[1]);
-      const c = project(x1, h11, z1, corners[2]);
-      const d = project(x0, h01, z1, corners[3]);
+      const a = projectNear(x0, h00, z0, corners[0]);
+      const b = projectNear(x1, h10, z0, corners[1]);
+      const c = projectNear(x1, h11, z1, corners[2]);
+      const d = projectNear(x0, h01, z1, corners[3]);
       if (!a || !b || !c || !d) continue;
       const midH = (h00 + h10 + h11 + h01) / 4;
       const midN = fbm((x0 + CELL / 2) * 0.004, (z0 + CELL / 2) * 0.004);
@@ -281,6 +302,17 @@ export function createRenderer(canvas, world) {
       const cc = project(x + 30, y + 0.1, AIRFIELD.z + 1.6, { x: 0, y: 0, d: 0 });
       const d = project(x, y + 0.1, AIRFIELD.z + 1.6, { x: 0, y: 0, d: 0 });
       if (a && b && cc && d) poly([a, b, cc, d], PALETTE.runwayMark);
+    }
+    // Edge lines, so the strip reads as a runway from the air even when the
+    // aircraft sits on the centreline and hides the dashes.
+    for (const ez of [z0 + 2.5, z1 - 2.5]) {
+      for (let x = x0 + 20; x < x1 - 20; x += 60) {
+        const a = project(x, y + 0.1, ez - 0.9, { x: 0, y: 0, d: 0 });
+        const b = project(x + 40, y + 0.1, ez - 0.9, { x: 0, y: 0, d: 0 });
+        const cc = project(x + 40, y + 0.1, ez + 0.9, { x: 0, y: 0, d: 0 });
+        const d = project(x, y + 0.1, ez + 0.9, { x: 0, y: 0, d: 0 });
+        if (a && b && cc && d) poly([a, b, cc, d], PALETTE.runwayMark);
+      }
     }
     for (const tx of [x0 + 18, x1 - 18]) {
       const a = project(tx - 14, y + 0.1, z0 + 3, { x: 0, y: 0, d: 0 });

@@ -34,7 +34,7 @@ export function createHud(ctx, world) {
   function drawCompass(flight) {
     const cx = W / 2;
     const y = 18;
-    panel(cx - 190, y, 380, 34, 0.5);
+    panel(cx - 190, y, 380, 34, 0.8);
     ctx.save();
     ctx.beginPath();
     ctx.rect(cx - 186, y, 372, 34);
@@ -42,25 +42,26 @@ export function createHud(ctx, world) {
     ctx.font = '600 15px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (let d = -120; d <= 120; d += 5) {
-      const heading = Math.round(flight.heading + d);
-      const norm = ((heading % 360) + 360) % 360;
-      const sx = cx + d * 1.55;
+    // One tick per 15° of heading, stepped from the absolute heading so
+    // the strip is never empty: stepping the offset by 5° from an arbitrary
+    // heading can miss every 15° multiple and leave the strip blank.
+    const h0 = Math.ceil((flight.heading - 120) / 15) * 15;
+    for (let h = h0; h <= flight.heading + 120; h += 15) {
+      const norm = ((h % 360) + 360) % 360;
+      const sx = cx + (h - flight.heading) * 1.55;
       const major = norm % 45 === 0;
-      const minor = norm % 15 === 0;
-      if (!major && !minor) continue;
       ctx.strokeStyle = major ? '#eef3f6' : 'rgba(238,243,246,0.45)';
       ctx.beginPath();
-      ctx.moveTo(sx, y + (major ? 8 : 16));
-      ctx.lineTo(sx, y + 26);
+      ctx.moveTo(sx, y + (major ? 2 : 6));
+      ctx.lineTo(sx, y + 12);
       ctx.stroke();
       if (major) {
         ctx.fillStyle = '#eef3f6';
-        ctx.fillText(compassLabel(norm), sx, y + 12 + 8);
-      } else if (norm % 30 === 0) {
-        ctx.fillStyle = '#9fb0bc';
-        ctx.fillText(String(norm).padStart(3, '0'), sx, y + 12 + 8);
+        ctx.fillText(compassLabel(norm), sx, y + 22);
       }
+      // No degree numbers on the strip: names sit 45° apart and a number
+      // would land 15° from a name and collide with it. The exact heading
+      // is boxed in gold below the strip.
     }
     ctx.restore();
     // The lubber line and the current heading, boxed and lit.
@@ -267,9 +268,9 @@ export function createHud(ctx, world) {
 
   function drawMissionPanel(flight) {
     const m = flight.mission;
-    const x = W - 268;
+    const x = W - 368;
     const y = 62;
-    panel(x, y, 252, 108, 0.55);
+    panel(x, y, 252, 108, 0.7);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PALETTE.gold;
@@ -346,10 +347,6 @@ export function createHud(ctx, world) {
     ctx.fill();
     ctx.restore();
     ctx.restore();
-    ctx.fillStyle = PALETTE.muted;
-    ctx.font = '600 11px system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('MERPATI ISLAND', x, y - 12 + 6);
   }
 
   function drawMessages(flight) {
@@ -414,23 +411,27 @@ export function createHud(ctx, world) {
       ctx.font = '600 12px system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('THR', 30, H - 76);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#eef3f6';
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.fillText(`${Math.round(flight.throttle * 100)}%`, 192, H - 76);
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#222b33';
       ctx.fillRect(30, H - 66, 162, 12);
       ctx.fillStyle = flight.throttle > 0.85 ? PALETTE.warn : PALETTE.gaugeLit;
       ctx.fillRect(30, H - 66, 162 * flight.throttle, 12);
       ctx.fillStyle = PALETTE.muted;
+      ctx.font = '600 12px system-ui, sans-serif';
       ctx.fillText('FUEL', 30, H - 40);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#eef3f6';
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.fillText(`${Math.round(flight.fuel * 100)}%`, 192, H - 40);
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#222b33';
       ctx.fillRect(30, H - 30, 162, 12);
       ctx.fillStyle = flight.fuel < 0.15 ? PALETTE.warn : PALETTE.good;
       ctx.fillRect(30, H - 30, 162 * flight.fuel, 12);
-      ctx.fillStyle = '#eef3f6';
-      ctx.font = '700 12px system-ui, sans-serif';
-      ctx.fillText(`${Math.round(flight.fuel * 100)}%`, 30, H - 40 + 26);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = PALETTE.muted;
-      ctx.font = '600 12px system-ui, sans-serif';
-      ctx.fillText(view.muted ? 'MUTED (M)' : 'SOUND ON (M)', 192, H - 76 + 26);
       drawMinimap(flight);
     }
     drawMissionPanel(flight);
@@ -480,9 +481,9 @@ export function createHud(ctx, world) {
       ctx.font = '500 13px system-ui, sans-serif';
       const words = m.brief.split(' ');
       let line = '';
-      let ly = y + 92;
+      let ly = y + 90;
       for (const word of words) {
-        if ((line + ' ' + word).length > 34) {
+        if ((line + ' ' + word).length > 38) {
           ctx.fillText(line, x + 140, ly);
           line = word;
           ly += 18;
@@ -497,7 +498,7 @@ export function createHud(ctx, world) {
       ctx.fillText(b > 0 ? `BEST ${b}` : 'NOT FLOWN YET', x + 140, y + 162);
       ctx.fillStyle = PALETTE.muted;
       ctx.font = '600 13px system-ui, sans-serif';
-      ctx.fillText(`press ${m.key}`, x + 140, y + 178 - 14);
+      ctx.fillText(`press ${m.key}`, x + 140, y + 182);
     });
     ctx.fillStyle = '#fff';
     ctx.font = '700 18px system-ui, sans-serif';

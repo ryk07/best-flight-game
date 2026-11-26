@@ -101,7 +101,7 @@ export const MISSIONS = [
     name: 'RING RUN',
     tag: '12 rings · island tour',
     brief:
-      'Fly the tour: 12 rings from Merpati Field, over the lake, through the canyon, around both peaks and home. +250 a ring, +time bonus under 4:00.',
+      '12 rings from Merpati Field, over the lake, through the canyon, around both peaks and home. +250 a ring.',
     start: { x: 320, z: 300, y: 8, heading: 90, pitch: 0, roll: 0, speed: 0, throttle: 0 },
     rings: [
       { x: 1150, y: 90, z: 300 },
@@ -127,7 +127,7 @@ export const MISSIONS = [
     name: 'CANYON SLALOM',
     tag: '10 gates · low and fast',
     brief:
-      'Thread the canyon at 90–160 m: 11 gates, low-altitude bonus for every gate passed under 150 m. Clip a wall and the sortie is over.',
+      '11 gates down the gorge at 90–160 m. Low-pass bonus under 150 m. Clip a wall and the sortie is over.',
     start: { x: -1600, z: -180, y: 125, heading: 59, pitch: 0, roll: 0, speed: 78, throttle: 0.72 },
     rings: [
       { x: -1400, y: 120, z: -300 },
@@ -152,7 +152,7 @@ export const MISSIONS = [
     name: 'PRECISION LANDING',
     tag: 'pattern · runway 09',
     brief:
-      'Start on downwind at 300 m, fly the pattern and put Merpati-9 down on runway 09 inside the touchdown zone: centreline, gentle sink, 55–75 kt.',
+      'Start on downwind at 300 m, fly the pattern and land on runway 09 in the touchdown zone.',
     start: { x: -1500, z: 1050, y: 300, heading: 90, pitch: -2, roll: 0, speed: 82, throttle: 0.55 },
     rings: [],
     ringRadius: 0,

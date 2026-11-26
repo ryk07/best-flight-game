@@ -8,8 +8,8 @@ import { STEP } from './config.js';
 import { createFlight, stepFlight } from './flight.js';
 import { terrainHeight } from './terrain.js';
 
-const SAMPLE_SECONDS = 26;
-const LAND_SECONDS = 60;
+const SAMPLE_SECONDS = 16;
+const LAND_SECONDS = 13;
 
 /**
  * Steer toward a target point: roll into the turn, pitch to the climb.
@@ -100,7 +100,8 @@ function nextRingTarget(flight) {
 export function stageShot(name, mission, noise) {
   if (name === 'land') {
     // Final approach, straight in on runway 09: start 1,150 m west of the
-    // threshold at 130 m, on speed, and let the autopilot fly it down.
+    // threshold at 130 m, on speed. Stopped mid-approach (13 s in) so the
+    // strip reads clearly ahead of the nose, instead of edge-on at touchdown.
     const flight = createFlight(mission, mission.fuel);
     flight.x = -900;
     flight.z = 300;
@@ -126,8 +127,10 @@ export function stageShot(name, mission, noise) {
     return { flight, screen: 'over', best: flight.score };
   }
   if (name === 'play') {
+    // Sixteen seconds in: climbing off runway 09 toward ring 1, wings
+    // level, the ring ahead and the island below.
     const flight = createFlight(mission, mission.fuel);
-    fly(flight, noise, SAMPLE_SECONDS, nextRingTarget, 84);
+    fly(flight, noise, SAMPLE_SECONDS, nextRingTarget, 78);
     return { flight, screen: 'play', best: 0 };
   }
   // start: a slow orbit over the island, title screen on top.
